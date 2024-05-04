@@ -24,4 +24,6 @@ Typically, the term folder that a pdf belongs doesn't necessarily reflects the t
 - Word count: {% include word.html %}
 - Page count: {% include page.html %}
 
+{% comment %}
 Last updated: {% include ts.html %}
+{% endcomment %}
