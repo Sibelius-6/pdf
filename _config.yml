@@ -2,8 +2,8 @@ remote_theme: pmarsceill/just-the-docs
 
 
 title: PDF Lecture Notes
-baseurl: "/pdf"
-url: "https://notes.sibeliusp.com"
+baseurl: ""
+url: "https://pdf.sibeliusp.com"
 permalink: pretty
 
 back_to_top: true
