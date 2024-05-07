@@ -6,7 +6,7 @@ nav_order: 0
 ## Welcome
 Welcome to the PDF collections of [n.sibp.ro](https://n.sibp.ro)
 
-Check the table of contents to get started. This website currently contains all pdfs but no [markdowns](../mdf)...
+Check the table of contents to get started. This website currently contains all pdfs but no [markdowns](https://mdf.sibeliusp.com)...
 
 Typically, the term folder that a pdf belongs doesn't necessarily reflects the term when course was taught, but it indicates the term when I typeset, as well as incomplete notes.
 
