@@ -1,0 +1,19 @@
+<nav class="sidebar">
+  <div class="sidebar-header">
+    <a href="/" class="site-title">PDF Lecture Notes</a>
+    <button id="theme-toggle" aria-label="Toggle dark/light theme">
+      <span class="icon-sun">☀</span><span class="icon-moon">☽</span>
+    </button>
+  </div>
+  <ul class="nav-list">
+    {{ $currentSection := "" }}
+    {{ with .FirstSection }}{{ with .File }}{{ $currentSection = .ContentBaseName }}{{ end }}{{ end }}
+    {{ range sort (where .Site.Sections "Kind" "section") ".Params.nav_order" "desc" }}
+    <li>
+      <a href="{{ .RelPermalink }}"{{ if and .File (eq .File.ContentBaseName $currentSection) }} class="active"{{ end }}>
+        {{ .Title }}
+      </a>
+    </li>
+    {{ end }}
+  </ul>
+</nav>
