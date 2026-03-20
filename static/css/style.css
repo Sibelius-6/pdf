@@ -133,7 +133,8 @@ hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
 .pdf-card:hover { border-color: var(--link); text-decoration: none; }
 .pdf-icon { color: var(--text-muted); flex-shrink: 0; }
 .pdf-card:hover .pdf-icon { color: var(--link); }
-.pdf-name { color: var(--heading); font-weight: 500; font-size: 0.95rem; }
+.pdf-name { color: var(--heading); font-weight: 500; font-size: 0.95rem; flex: 1; }
+.pdf-pages { color: var(--text-muted); font-size: 0.8rem; flex-shrink: 0; }
 
 /* === Responsive === */
 @media (max-width: 768px) {
