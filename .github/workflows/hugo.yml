@@ -3,15 +3,16 @@ name: Deploy Hugo site to Pages
 on:
   push:
     branches: ["gh-pages"]
+  pull_request:
+    branches: ["gh-pages"]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
+  pages: read
 
 concurrency:
-  group: "pages"
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 defaults:
@@ -32,9 +33,6 @@ jobs:
           sudo dpkg -i "$RUNNER_TEMP/$HUGO_DEB"
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          submodules: recursive
-          fetch-depth: 0
       - name: Setup Pages
         id: pages
         uses: actions/configure-pages@v5
@@ -43,13 +41,24 @@ jobs:
           HUGO_ENVIRONMENT: production
           TZ: America/Toronto
           BASE_URL: "${{ steps.pages.outputs.base_url }}/"
-        run: hugo --gc --minify --baseURL "$BASE_URL"
+        run: hugo --gc --minify --printPathWarnings --panicOnWarning --baseURL "$BASE_URL"
+      - name: Check PDF catalog and local links
+        env:
+          BASE_URL: "${{ steps.pages.outputs.base_url }}"
+        run: |
+          node --check public/js/catalog.js
+          python3 scripts/check_catalog.py public "$BASE_URL"
       - name: Upload artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./public
 
   deploy:
+    if: github.event_name != 'pull_request'
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: "${{ steps.deployment.outputs.page_url }}"

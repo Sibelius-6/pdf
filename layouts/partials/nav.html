@@ -1,19 +1,25 @@
-<nav class="sidebar">
+<nav class="sidebar" aria-label="Collections and terms">
   <div class="sidebar-header">
-    <a href="/" class="site-title">PDF Lecture Notes</a>
-    <button id="theme-toggle" aria-label="Toggle dark/light theme">
+    <a href="{{ .Site.Home.RelPermalink }}" class="site-title">{{ .Site.Title }}</a>
+    <button id="theme-toggle" aria-label="Dark mode" hidden>
       <span class="icon-sun">☀</span><span class="icon-moon">☽</span>
     </button>
   </div>
-  <ul class="nav-list">
-    {{ $currentSection := "" }}
-    {{ with .FirstSection }}{{ with .File }}{{ $currentSection = .ContentBaseName }}{{ end }}{{ end }}
-    {{ range sort (where .Site.Sections "Kind" "section") ".Params.nav_order" "desc" }}
-    <li>
-      <a href="{{ .RelPermalink }}"{{ if and .File (eq .File.ContentBaseName $currentSection) }} class="active"{{ end }}>
-        {{ .Title }}
-      </a>
-    </li>
-    {{ end }}
-  </ul>
+  <div class="collections">
+    <a href="https://notes.sibeliusp.com/">Course guide</a>
+    <a href="https://mdf.sibeliusp.com/">Markdown notes</a>
+  </div>
+  <div class="browse">
+    <a href="{{ .Site.Home.RelPermalink }}"{{ if .IsHome }} aria-current="page"{{ end }}>All PDFs</a>
+    <details id="terms" open>
+      <summary>Browse by term</summary>
+      <ul class="nav-list">
+        {{ range sort .Site.Sections ".Params.nav_order" "desc" }}
+        <li>
+          <a href="{{ .RelPermalink }}"{{ if eq .RelPermalink $.RelPermalink }} aria-current="page"{{ end }}>{{ .Title }}</a>
+        </li>
+        {{ end }}
+      </ul>
+    </details>
+  </div>
 </nav>

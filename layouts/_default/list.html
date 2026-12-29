@@ -1,40 +1,56 @@
 {{ define "main" }}
 <article>
   <h1>{{ .Title }}</h1>
-  {{ .Content }}
-
+  {{ $terms := slice . }}
+  {{ $pages := .Site.Data.pages }}
   {{ if .IsHome }}
-    {{ $count := 0 }}
-    {{ $totalPages := 0 }}
-    {{ range $key, $val := .Site.Data.pages }}
-      {{ $count = add $count 1 }}
-      {{ $totalPages = add $totalPages $val }}
-    {{ end }}
-    <h2>Statistics</h2>
-    <ul>
-      <li>Number of PDFs: {{ $count }}</li>
-      <li>Total pages: {{ $totalPages }}</li>
-    </ul>
-  {{ else }}
-    {{ with .File }}
-    {{ $termCode := .ContentBaseName }}
-    {{ $dir := printf "static/%s" $termCode }}
-    {{ $pages := $.Site.Data.pages }}
-    <div class="pdf-list">
-    {{ range sort (readDir $dir) "Name" }}
-      {{ if strings.HasSuffix .Name ".pdf" }}
-      {{ $href := printf "/%s/%s" $termCode .Name }}
-      {{ $key := printf "%s/%s" $termCode .Name }}
-      {{ $pageCount := index $pages $key }}
-      <a href="{{ $href }}" target="_blank" class="pdf-card">
-        <svg class="pdf-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-        <span class="pdf-name">{{ .Name }}</span>
-        {{ with $pageCount }}<span class="pdf-pages">{{ . }} pg</span>{{ end }}
-      </a>
-      {{ end }}
-    {{ end }}
+    {{ $terms = sort .Site.Sections ".Params.nav_order" "desc" }}
+    {{ $total := 0 }}
+    {{ range $pages }}{{ $total = add $total . }}{{ end }}
+    <p>{{ .Description }}</p>
+    <details class="disclaimer">
+      <summary>About these notes and takedown requests</summary>
+      {{ .Content }}
+    </details>
+    <div id="catalog-filter" hidden>
+      <label for="filter">Filter by filename or term</label>
+      <input id="filter" type="search" placeholder="e.g. CS 341 or Fall 2021" aria-controls="catalog">
     </div>
-    {{ end }}
+    <p class="results" role="status" id="results">{{ len $pages }} PDFs · {{ lang.FormatNumber 0 $total }} pages</p>
+  {{ else }}
+    {{ .Content }}
   {{ end }}
+
+  <svg width="0" height="0" class="visually-hidden" aria-hidden="true">
+    <symbol id="file-icon" viewBox="0 0 24 24">
+      <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M8 13h8 M8 17h8 M8 9h2"/>
+    </symbol>
+  </svg>
+  <div id="catalog">
+    {{ range $terms }}
+      {{ $code := .File.ContentBaseName }}
+      <div class="term-group" data-term="{{ .Title }} {{ $code }}">
+        {{ if $.IsHome }}<h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>{{ end }}
+        <ul class="pdf-list">
+          {{ range sort (readDir (printf "static/%s" $code)) "Name" }}
+            {{ if strings.HasSuffix .Name ".pdf" }}
+              {{ $key := printf "%s/%s" $code .Name }}
+              {{ $count := index $pages $key }}
+              {{ if not $count }}{{ errorf "Missing page count for %s in data/pages.json" $key }}{{ end }}
+              <li>
+                <a href="{{ $key | relURL }}" target="_blank" rel="noopener" class="pdf-card">
+                  <svg class="pdf-icon" width="20" height="20" aria-hidden="true"><use href="#file-icon"/></svg>
+                  <span class="pdf-name">{{ .Name }}</span>
+                  <span class="pdf-pages">{{ $count }} {{ if eq (int $count) 1 }}page{{ else }}pages{{ end }}</span>
+                  <span class="visually-hidden">(opens in a new tab)</span>
+                </a>
+              </li>
+            {{ end }}
+          {{ end }}
+        </ul>
+      </div>
+    {{ end }}
+  </div>
 </article>
 {{ end }}
